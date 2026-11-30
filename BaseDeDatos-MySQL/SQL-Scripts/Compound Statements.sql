@@ -164,6 +164,50 @@ RETURN message;
 END$$
 DELIMITER ;
 
+/* Sentencias/Intrucciones Repetitivas o bucles. Estas sentencias, como su nombre indica, posibilitan
+ejecutar un grupo de sentencias mientras se cumpla, o hasta que se cumpla una condicion determinada, 
+o se deje de cumplir 
+
+1- LOOP
+2- REPEAT
+3- WHILE */
+
+/* LOOP
+
+Sintaxis: 
+
+[begin_label:] LOOP
+    statement_list
+END LOOP [end_label]
+
+A modo de ejemplo: 
+
+Crear un SP que incremente el valor de un parametro de entrada hasta que se 
+alcance el valor de 10 */
+
+use test;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`%` PROCEDURE `doiterate`(p1 int)
+BEGIN
+	label1: loop
+		set p1 = p1 + 1;
+        if p1 < 10 then
+			iterate label1;
+		end if;
+        leave label1;
+    end loop label1;
+    set @xxx = p1;
+END$$
+DELIMITER ;
+
+set @p11 = 2;
+CALL `test`.`doiterate`(@p11);
+
+select @xxx;
+
+
+
 
 
 
