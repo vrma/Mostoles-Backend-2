@@ -206,6 +206,97 @@ CALL `test`.`doiterate`(@p11);
 
 select @xxx;
 
+/* Otro ejemplo del LOOP 
+
+Crear un SP que incremente el valor de un contador hasta que se alcance un valor tope que tambien 
+se recibe como parametro, la suma acumulada sera un parametro de salida del SP */
+
+DELIMITER $$
+CREATE DEFINER=`root`@`%` PROCEDURE `ejemplo_bucle_loop`(in tope int, out suma int)
+BEGIN
+	declare contador int default 0;
+    
+    set contador = 1;
+    set suma = 0;
+    
+    bucle: loop
+		if contador > tope then
+			leave bucle;
+		end if;
+        -- Concepto de acumulador
+        set suma = suma + contador;
+        set contador = contador + 1;
+    end loop bucle;
+END$$
+DELIMITER ;
+
+set @tope = 10;
+CALL `test`.`ejemplo_bucle_loop`(@tope, @suma);
+select @suma;
+
+/* Sentencia de bucle REPEAT
+
+Sintaxis: 
+
+[begin_label:] REPEAT
+    statement_list
+UNTIL search_condition
+END REPEAT [end_label]
+
+A modo de ejemplo: 
+
+El mismo SP anterior, pero con REPEAT en lugar de LOOP */
+
+DELIMITER $$
+CREATE DEFINER=`root`@`%` PROCEDURE `ejemplo_bucle_repeat`(in tope int, out suma int)
+BEGIN
+	declare contador int;
+    
+    set contador = 1;
+    set suma = 0;
+    
+    repeat
+		set suma = suma + contador;
+        set contador = contador + 1;
+	until contador > tope	
+    end repeat;
+END$$
+DELIMITER ;
+
+CALL `test`.`ejemplo_bucle_repeat`(@tope, @suma);
+select @suma;
+
+/* Sentencia WHILE 
+
+Sintaxis: 
+
+[begin_label:] WHILE search_condition DO
+    statement_list
+END WHILE [end_label]
+*/
+
+/* A modo de ejemplo, el mismo SP */
+
+DELIMITER $$
+CREATE DEFINER=`root`@`%` PROCEDURE `ejemplo_bucle_while`(in tope int, out suma int)
+BEGIN
+	declare contador int;
+    set contador = 1;
+    set suma = 0;
+    
+    while contador <= tope do
+		set suma = suma + contador;
+        set contador = contador + 1;
+    end while;
+END$$
+DELIMITER ;
+
+CALL `test`.`ejemplo_bucle_while`(@tope, @suma);
+select @suma;
+
+
+
+
 
 
 
