@@ -71,6 +71,18 @@ table t2;
 
 -- Paso 3. Crear el SP
 
+DELIMITER $$
+CREATE DEFINER=`root`@`%` PROCEDURE `cursordemo1`()
+BEGIN
+	declare a char(16);
+    declare b, c int;
+    declare cur1 cursor for select id, data from test_cursores.t1;
+    declare cur2 cursor for select i from test_cursores.t2;
+
+END$$
+DELIMITER ;
+
+
 
 
 
