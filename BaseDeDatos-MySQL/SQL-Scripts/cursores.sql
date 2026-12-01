@@ -74,15 +74,96 @@ table t2;
 DELIMITER $$
 CREATE DEFINER=`root`@`%` PROCEDURE `cursordemo1`()
 BEGIN
+	declare done int default false;
 	declare a char(16);
     declare b, c int;
     declare cur1 cursor for select id, data from test_cursores.t1;
     declare cur2 cursor for select i from test_cursores.t2;
+    -- El handler siguiente es para controlar que hacer cuando se llegue al final 
+    -- de los cursores que se genera la condicion de error NOT FOUND
+    -- Observar que el handler va a continuacion de la declaracion de los cursores
+    declare continue handler for not found set done = true;
+    
+    open cur1;
+    open cur2;
+    
+    read_loop: loop
+		fetch cur1 into b, a;
+        fetch cur2 into c;
+        
+        -- Comprobar si hemos llegado o no al final de algun cursor
+        -- donde se generaria la condicion NOT FOUND
+        if done then
+			leave read_loop;
+        end if;
+        
+        if b < c then
+			insert into test_cursores.t3 values (a,b);
+        else 
+			insert into test_cursores.t3 values (a,c);
+        end if;
+    end loop read_loop;
+    
+    close cur1;
+    close cur2;
 
 END$$
 DELIMITER ;
 
+CALL `test_cursores`.`cursordemo1`();
+table t3;
 
+/* El mismo SP anterior, pero utilizando el bucle WHILE */
+
+DELIMITER $$
+CREATE DEFINER=`root`@`%` PROCEDURE `cursordemo2`()
+BEGIN
+	declare done int default false;
+	declare a char(16);
+    declare b, c int;
+    declare cur1 cursor for select id, data from test_cursores.t1;
+    declare cur2 cursor for select i from test_cursores.t2;
+    -- El handler siguiente es para controlar que hacer cuando se llegue al final 
+    -- de los cursores que se genera la condicion de error NOT FOUND
+    -- Observar que el handler va a continuacion de la declaracion de los cursores
+    declare continue handler for not found set done = true;
+    
+    open cur1;
+    open cur2;
+    
+    while done = false do 
+		fetch cur1 into b, a;
+        fetch cur2 into c;
+        
+        -- Comprobar si hemos llegado o no al final de algun cursor
+        -- donde se generaria la condicion NOT FOUND
+        if not done then
+			if b < c then
+				insert into test_cursores.t3 values (a,b);
+			else 
+				insert into test_cursores.t3 values (a,c);
+			end if;
+        end if;
+    end while;
+    
+    close cur1;
+    close cur2;
+
+END$$
+DELIMITER ;
+
+-- Truncar la tabla t3
+truncate table t3;
+
+
+call cursordemo2();
+table t3;
+
+/* Ejercicio # 1 del Martes 1 de diciembre 
+
+   Crear SP cursordemo3 a partir de los anteriores, pero utilizando la sentencia de 
+   bucle REPEAT UNTIL
+*/
 
 
 
