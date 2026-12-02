@@ -47,10 +47,19 @@ DELIMITER ;
 set @result = 0;
 CALL `transacciones`.`ejemplo_de_transactions`(@result);
 
-select @result, case 
-	when -1 then "No se ha podido ejecutar el SP" 
-    when 0 then "Todo OK"
-end; 
+-- select @result, case 
+-- 	when -1 then "No se ha podido ejecutar el SP" 
+--     when 0 then "Todo OK"
+-- end; 
+
+select @result;
+
+SELECT 
+    CASE @result
+        WHEN - 1 THEN 'No se ha podido ejecutar el SP'
+        WHEN 0 THEN 'Todo OK'
+    END as `Resultado de la ejecucion del SP`; 
+
 
 /* Cuando el procedimiento almacenado ya devuelve un mensaje */
 
