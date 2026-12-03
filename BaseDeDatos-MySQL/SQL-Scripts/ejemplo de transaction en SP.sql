@@ -56,7 +56,7 @@ select @result;
 
 SELECT 
     CASE @result
-        WHEN - 1 THEN 'No se ha podido ejecutar el SP'
+        WHEN -1 THEN 'No se ha podido ejecutar el SP'
         WHEN 0 THEN 'Todo OK'
     END as `Resultado de la ejecucion del SP`; 
 
